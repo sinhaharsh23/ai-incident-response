@@ -1,0 +1,158 @@
+[
+  {
+    "id": "upstream-reset",
+    "expected": "dependency_failure",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Payment gateway connection refused by upstream"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dns-timeout",
+    "expected": "dependency_failure",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Dependency timed out while fetching account data"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heap-exhausted",
+    "expected": "resource_pressure",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Worker exited after out of memory error"
+        }
+      }
+    ]
+  },
+  {
+    "id": "processor-busy",
+    "expected": "resource_pressure",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Host reports CPU saturation for the worker pool"
+        }
+      }
+    ]
+  },
+  {
+    "id": "slow-search",
+    "expected": "latency",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Latency threshold exceeded for search requests"
+        }
+      }
+    ]
+  },
+  {
+    "id": "slow-endpoint",
+    "expected": "latency",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Response time p95 exceeded the configured service objective"
+        }
+      }
+    ]
+  },
+  {
+    "id": "generic-503",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Gateway returned HTTP 503"
+        }
+      }
+    ]
+  },
+  {
+    "id": "generic-error",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Request failed with no additional error details"
+        }
+      }
+    ]
+  },
+  {
+    "id": "recovered-upstream",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Upstream status check completed successfully"
+        }
+      }
+    ]
+  },
+  {
+    "id": "conflicting-signals",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Incident report contains conflicting and unverified observations"
+        }
+      }
+    ]
+  },
+  {
+    "id": "queue-depth",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Queue depth changed from 2 to 5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "health-only",
+    "expected": "unknown",
+    "evidence": [
+      {
+        "id": "E1",
+        "source": "log",
+        "data": {
+          "message": "Health check failed"
+        }
+      }
+    ]
+  }
+]

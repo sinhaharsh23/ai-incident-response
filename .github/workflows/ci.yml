@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements-dev.lock
+          python -m pip install --no-deps -e .
+      - name: Run tests
+        run: python -m pytest -v
+      - name: Run baseline evaluation
+        run: python -m incident_response.evaluation --fixtures eval/incidents.json
+      - name: Run release holdout baseline
+        run: python -m incident_response.evaluation --fixtures eval/release_holdout.json
+      - name: Build and smoke test Compose
+        env:
+          INCIDENT_OPERATOR_TOKEN: ci-operator-token-for-local-smoke-tests-only-123456
+          DEMO_REMEDIATION_TOKEN: ci-demo-token-for-local-smoke-tests-only-123456789
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 120
+          python scripts/compose_smoke.py
+      - name: Stop test containers
+        if: always()
+        env:
+          INCIDENT_OPERATOR_TOKEN: ci-operator-token-for-local-smoke-tests-only-123456
+          DEMO_REMEDIATION_TOKEN: ci-demo-token-for-local-smoke-tests-only-123456789
+        run: docker compose down -v

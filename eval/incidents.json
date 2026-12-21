@@ -1,0 +1,9 @@
+[
+  {"id":"dependency-refused","expected":"dependency_failure","evidence":[{"id":"E1","data":{"reason":"Health check failed"}},{"id":"E2","data":{"message":"Database connection refused"}}]},
+  {"id":"dependency-timeout","expected":"dependency_failure","evidence":[{"id":"E1","data":{"reason":"Health check failed"}},{"id":"E2","data":{"message":"Dependency timed out"}}]},
+  {"id":"memory","expected":"resource_pressure","evidence":[{"id":"E1","data":{"message":"Worker terminated: out of memory"}}]},
+  {"id":"cpu","expected":"resource_pressure","evidence":[{"id":"E1","data":{"message":"CPU saturation reported by host"}}]},
+  {"id":"slow","expected":"latency","evidence":[{"id":"E1","data":{"reason":"Latency threshold exceeded"}}]},
+  {"id":"unexplained","expected":"unknown","evidence":[{"id":"E1","data":{"reason":"Health check failed"}}]},
+  {"id":"ambiguous","expected":"unknown","evidence":[{"id":"E1","data":{"message":"Service returned 503"}}]}
+]

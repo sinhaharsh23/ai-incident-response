@@ -1,0 +1,78 @@
+services:
+  api:
+    build: .
+    environment:
+      INCIDENT_OPERATOR_TOKEN: ${INCIDENT_OPERATOR_TOKEN:?Set INCIDENT_OPERATOR_TOKEN}
+      DEMO_REMEDIATION_TOKEN: ${DEMO_REMEDIATION_TOKEN:?Set DEMO_REMEDIATION_TOKEN}
+      INCIDENT_REQUIRE_AUTH: "1"
+      INCIDENT_COMPOSE_DEMO: "1"
+      INCIDENT_DB_PATH: /data/incidents.sqlite3
+    ports:
+      - "127.0.0.1:${INCIDENT_API_PORT:-8000}:8000"
+    volumes:
+      - incident-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  demo-service:
+    build: .
+    command: ["python", "-m", "uvicorn", "incident_response.demo_service:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      DEMO_REMEDIATION_TOKEN: ${DEMO_REMEDIATION_TOKEN:?Set DEMO_REMEDIATION_TOKEN}
+      DEMO_REQUIRE_AUTH: "1"
+    ports:
+      - "127.0.0.1:8001:8001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  collector:
+    build: .
+    command:
+      - python
+      - -m
+      - incident_response.collector
+      - --api-url
+      - http://api:8000
+      - --health-url
+      - http://demo-service:8001/health
+      - --log-url
+      - http://demo-service:8001/demo/logs
+      - --authenticated-demo-logs
+    environment:
+      INCIDENT_OPERATOR_TOKEN: ${INCIDENT_OPERATOR_TOKEN:?Set INCIDENT_OPERATOR_TOKEN}
+      DEMO_REMEDIATION_TOKEN: ${DEMO_REMEDIATION_TOKEN:?Set DEMO_REMEDIATION_TOKEN}
+    depends_on:
+      api:
+        condition: service_healthy
+      demo-service:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  incident-data:
